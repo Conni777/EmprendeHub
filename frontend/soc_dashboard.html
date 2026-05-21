@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmprendeHub - Centro de Operaciones de Seguridad (SOC)</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --soc-bg: #0b0f19;
+            --soc-card: #161b2a;
+            --soc-border: #2c354d;
+            --soc-text: #e2e8f0;
+            --soc-accent-red: #ef4444;
+            --soc-accent-yellow: #f59e0b;
+            --soc-accent-green: #10b981;
+            --soc-terminal: #00ff66;
+        }
+
+        body {
+            background-color: var(--soc-bg);
+            color: var(--soc-text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .soc-header {
+            background: linear-gradient(135deg, #111827, #0b0f19);
+            border-bottom: 2px solid var(--soc-border);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .soc-title-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .soc-badge-live {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--soc-accent-red);
+            color: var(--soc-accent-red);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        .soc-welcome {
+            font-family: 'Fira Code', monospace;
+            color: var(--soc-terminal);
+            font-size: 13px;
+        }
+
+        .soc-btn-logout {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--soc-accent-red);
+            border: 1px solid var(--soc-accent-red);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .soc-btn-logout:hover {
+            background: var(--soc-accent-red);
+            color: white;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .soc-grid {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 25px;
+            padding: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .soc-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .soc-panel {
+            background-color: var(--soc-card);
+            border: 1px solid var(--soc-border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            margin-bottom: 25px;
+        }
+
+        .soc-panel-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px dashed var(--soc-border);
+            padding-bottom: 12px;
+        }
+
+        .alert-card {
+            background: #1e2538;
+            border-left: 5px solid var(--soc-accent-red);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+        }
+
+        .alert-card:hover {
+            transform: scale(1.01);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
+        }
+
+        .alert-card.warning {
+            border-left-color: var(--soc-accent-yellow);
+        }
+
+        .alert-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .alert-type {
+            font-size: 15px;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .alert-victim {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .alert-location {
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            color: var(--soc-terminal);
+        }
+
+        .alert-time {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        /* Side Panel Numbers */
+        .phone-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--soc-border);
+        }
+
+        .phone-row:last-child {
+            border-bottom: none;
+        }
+
+        .phone-number {
+            font-family: 'Fira Code', monospace;
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--soc-accent-yellow);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        /* Monospace Logs Table */
+        .terminal-table-container {
+            overflow-x: auto;
+        }
+
+        .terminal-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            text-align: left;
+        }
+
+        .terminal-table th {
+            background-color: rgba(255,255,255,0.03);
+            border-bottom: 2px solid var(--soc-border);
+            padding: 12px 10px;
+            color: #94a3b8;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .terminal-table td {
+            border-bottom: 1px solid rgba(44, 53, 77, 0.5);
+            padding: 12px 10px;
+            color: var(--soc-text);
+        }
+
+        .terminal-table tr:hover {
+            background-color: rgba(255,255,255,0.02);
+        }
+
+        .badge-ip-blocked {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--soc-accent-red);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+        }
+
+        /* Tickets List */
+        .ticket-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--soc-border);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .ticket-title {
+            font-weight: 700;
+            color: white;
+            font-size: 14px;
+        }
+
+        .ticket-meta {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .ticket-body {
+            font-size: 13px;
+            color: #cbd5e1;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <header class="soc-header">
+        <div class="soc-title-container">
+            <h1 style="font-size: 22px; font-weight: 800; color: white; margin: 0; display: flex; align-items: center; gap: 10px;">
+                🛡️ EmprendeHub <span style="font-weight: 400; color: var(--soc-accent-red);">SOC</span>
+            </h1>
+            <span class="soc-badge-live">Live Monitoring</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <div class="soc-welcome" id="socUserConsole">ANALISTA: cargando...</div>
+            <button class="soc-btn-logout" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <div class="soc-grid">
+        <!-- Main Column -->
+        <div>
+            <!-- Monitoreo S.O.S en Vivo -->
+            <div class="soc-panel" style="border-color: var(--soc-accent-red);">
+                <div class="soc-panel-title" style="color: var(--soc-accent-red);">
+                    🚨 Alertador de Incidentes S.O.S (Tiempo Real)
+                </div>
+                <div id="sosAlertsContainer">
+                    <p style="text-align: center; color: #64748b; padding: 20px;">Escuchando señales del canal de emergencias...</p>
+                </div>
+            </div>
+
+            <!-- Auditoría de Identidad & Lista Negra -->
+            <div class="soc-panel">
+                <div class="soc-panel-title" style="color: var(--soc-terminal);">
+                    🔒 Módulo de Auditoría de Identidad e IPs Sospechosas
+                </div>
+                <div class="terminal-table-container" style="margin-bottom: 25px;">
+                    <h4 style="font-size: 14px; color: #94a3b8; margin-top: 0; margin-bottom: 12px;">Últimos Intentos de Login Sospechosos (Simulados)</h4>
+                    <table class="terminal-table">
+                        <thead>
+                            <tr>
+                                <th>IP ORIGEN</th>
+                                <th>FECHA/HORA</th>
+                                <th>USUARIO AFECTADO</th>
+                                <th>MÉTODO DE ATAQUE</th>
+                                <th>ESTADO ACCIÓN</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>186.23.109.4</td>
+                                <td>Hace 2 min</td>
+                                <td>constanza@emprendehub.cl</td>
+                                <td>Fuerza Bruta (Login erróneo x5)</td>
+                                <td><span class="badge-ip-blocked">IP Bloqueada Temporalmente</span></td>
+                            </tr>
+                            <tr>
+                                <td>200.12.87.165</td>
+                                <td>Hace 15 min</td>
+                                <td>repartidor@emprendehub.cl</td>
+                                <td>Acceso desde país inusual</td>
+                                <td><span class="badge-ip-blocked" style="color:var(--soc-accent-yellow); border-color:var(--soc-accent-yellow);">Bajo Monitoreo</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Lista Negra Inmutable extraída directamente de SQLite -->
+                <div>
+                    <h4 style="font-size: 14px; color: #94a3b8; margin-top: 0; margin-bottom: 12px;">Lista Negra Inmutable (RUTs Baneados de SQLite)</h4>
+                    <div class="terminal-table-container">
+                        <table class="terminal-table" id="blacklistTable">
+                            <thead>
+                                <tr>
+                                    <th>RUT BLOQUEADO</th>
+                                    <th>MOTIVO DE BANEO</th>
+                                    <th>FECHA DE REGISTRO</th>
+                                </tr>
+                            </thead>
+                            <tbody id="blacklistBody">
+                                <tr>
+                                    <td colspan="3" style="text-align: center; color: #64748b;">Cargando base de datos SQLite...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reportes de Soporte / Sospecha de Fraude o Phishing -->
+            <div class="soc-panel">
+                <div class="soc-panel-title" style="color: var(--soc-accent-yellow);">
+                    🚩 Tickets de Soporte: Sospechas de Fraude y Phishing
+                </div>
+                <div id="ticketsContainer">
+                    <p style="text-align: center; color: #64748b; padding: 20px;">Cargando tickets de soporte...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Panel -->
+        <div>
+            <!-- Quick Numbers -->
+            <div class="soc-panel" style="border-color: var(--soc-accent-yellow);">
+                <div class="soc-panel-title" style="color: var(--soc-accent-yellow); font-size: 15px;">
+                    📞 Central de Emergencia Externa
+                </div>
+                <p style="font-size: 12px; color: #94a3b8; margin-top: 0; margin-bottom: 15px; line-height: 1.4;">
+                    Números directos de soporte físico y resguardo ante incidentes en ruta:
+                </p>
+                <div class="phone-row">
+                    <span style="font-weight: 600;">Carabineros</span>
+                    <span class="phone-number">133</span>
+                </div>
+                <div class="phone-row">
+                    <span style="font-weight: 600;">PDI Chile</span>
+                    <span class="phone-number">134</span>
+                </div>
+                <div class="phone-row">
+                    <span style="font-weight: 600;">Ambulancia SAMU</span>
+                    <span class="phone-number">131</span>
+                </div>
+                <div class="phone-row">
+                    <span style="font-weight: 600;">Bomberos</span>
+                    <span class="phone-number">132</span>
+                </div>
+            </div>
+
+            <!-- System Health Status -->
+            <div class="soc-panel">
+                <div class="soc-panel-title" style="font-size: 15px;">
+                    💻 Integridad del Kernel SOC
+                </div>
+                <div style="font-family: 'Fira Code', monospace; font-size: 11px; display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>CPU Load:</span>
+                        <span style="color:var(--soc-accent-green);">12% OK</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>Memory Usage:</span>
+                        <span style="color:var(--soc-accent-green);">45% OK</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>SQLite Conn:</span>
+                        <span style="color:var(--soc-accent-green);">CONNECTED</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>Escrow Gateway:</span>
+                        <span style="color:var(--soc-accent-green);">ONLINE</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>GPS Hub:</span>
+                        <span style="color:var(--soc-accent-green);">ACTIVE</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('emprendehub_user'));
+        if(!user || user.rol !== 'SOC') {
+            alert('Acceso no autorizado. Este panel requiere permisos de Analista SOC.');
+            window.location.href = 'index.html';
+        }
+
+        document.getElementById('socUserConsole').innerHTML = `ANALISTA: <strong>${user.email}</strong> [SOC_LEVEL_1]`;
+
+        async function cargarSOSAlertas() {
+            try {
+                const res = await fetch('http://127.0.0.1:3000/api/soc/alertas');
+                const data = await res.json();
+                const container = document.getElementById('sosAlertsContainer');
+                container.innerHTML = '';
+
+                const alertas = data.data || [];
+                if (alertas.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: #64748b; padding: 20px;">Sin incidentes S.O.S reportados hoy. Sistema Seguro.</p>';
+                    return;
+                }
+
+                alertas.forEach(a => {
+                    const isWarning = a.tipo_incidente === 'Fraude';
+                    const icon = a.tipo_incidente === 'Fraude' ? '⚠️' : a.tipo_incidente === 'Emergencia Física' ? '🚨' : '🔒';
+                    const cardClass = isWarning ? 'alert-card warning' : 'alert-card';
+                    
+                    container.innerHTML += `
+                        <div class="${cardClass}">
+                            <div class="alert-info">
+                                <span class="alert-type">${icon} ${a.tipo_incidente}</span>
+                                <span class="alert-victim">Víctima: <strong>${a.nombre_victima}</strong> (${a.rol_victima || 'Usuario'})</span>
+                                <span class="alert-location">${a.ubicacion || '📍 Ubicación no disponible'}</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="alert-time">${new Date(a.fecha).toLocaleString()}</span><br>
+                                <span style="font-size: 11px; color: ${isWarning ? 'var(--soc-accent-yellow)' : 'var(--soc-accent-red)'}; font-weight: bold; text-transform: uppercase;">
+                                    [ALERTA ACTIVA]
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (err) {
+                console.error('Error al cargar alertas SOS:', err);
+            }
+        }
+
+        async function cargarListaNegra() {
+            try {
+                const res = await fetch('http://127.0.0.1:3000/api/soc/lista_negra');
+                const data = await res.json();
+                const tbody = document.getElementById('blacklistBody');
+                tbody.innerHTML = '';
+
+                const blacklist = data.data || [];
+                if (blacklist.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #64748b;">La lista negra de SQLite está vacía.</td></tr>';
+                    return;
+                }
+
+                blacklist.forEach(row => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="color: var(--soc-accent-red); font-weight: bold;">⛔ ${row.rut_bloqueado}</td>
+                            <td>${row.motivo}</td>
+                            <td>${new Date(row.fecha_baneo).toLocaleString()}</td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                console.error('Error al cargar lista negra:', err);
+            }
+        }
+
+        async function cargarTicketsSoporte() {
+            try {
+                const res = await fetch('http://127.0.0.1:3000/api/soc/tickets');
+                const data = await res.json();
+                const container = document.getElementById('ticketsContainer');
+                container.innerHTML = '';
+
+                const tickets = data.data || [];
+                if (tickets.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: #64748b; padding: 20px;">No hay reportes de fraude pendientes.</p>';
+                    return;
+                }
+
+                tickets.forEach(t => {
+                    container.innerHTML += `
+                        <div class="ticket-item">
+                            <div class="ticket-header">
+                                <span class="ticket-title">🚩 Ticket #${t.id_ticket} - ${t.nombre_usuario}</span>
+                                <span class="ticket-meta">${t.correo} | ${new Date(t.fecha).toLocaleDateString()}</span>
+                            </div>
+                            <div class="ticket-body">
+                                "${t.mensaje}"
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (err) {
+                console.error('Error al cargar tickets:', err);
+            }
+        }
+
+        window.logout = () => {
+            localStorage.removeItem('emprendehub_user');
+            window.location.href = 'index.html';
+        };
+
+        // Carga inicial y encuestas de intervalos (Live Poll cada 4 segundos)
+        cargarSOSAlertas();
+        cargarListaNegra();
+        cargarTicketsSoporte();
+
+        setInterval(cargarSOSAlertas, 4000);
+        setInterval(cargarTicketsSoporte, 8000);
+    </script>
+</body>
+</html>

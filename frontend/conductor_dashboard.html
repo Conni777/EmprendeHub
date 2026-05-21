@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmprendeHub - Panel de Conductor</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .nav-menu {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .nav-item {
+            text-decoration: none;
+            color: #475569;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 8px;
+            background: #e2e8f0;
+            transition: all 0.2s ease;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        .conductor-header {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .profile-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .status-badge {
+            background: #10b981;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .delivery-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 15px;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .delivery-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+        /* Floating SOS Button */
+        .sos-floating-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: #dc2626;
+            color: white;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(220, 38, 38, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+        .sos-floating-btn:hover {
+            background: #b91c1c;
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 15px 30px rgba(220, 38, 38, 0.6);
+        }
+        .sos-floating-btn:active {
+            transform: scale(0.95);
+        }
+        /* Modal Backdrop */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 35px;
+            width: 90%;
+            max-width: 440px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛡️ EmprendeHub - Conductor Seguro</h1>
+        <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+    </div>
+
+    <div class="container">
+        <!-- Menú de Navegación Integrado -->
+        <div class="nav-menu">
+            <a href="dashboard.html" class="nav-item">🏠 Marketplace</a>
+            <a href="subastas.html" class="nav-item">🔨 Subastas Premium</a>
+            <a href="conductor_dashboard.html" class="nav-item active">🚚 Perfil Conductor</a>
+        </div>
+
+        <!-- Encabezado de Operación -->
+        <div class="conductor-header">
+            <div>
+                <h2 style="font-size: 24px; font-weight: 800; color: #fbbf24; margin-bottom: 5px;">📍 Ciudad de Operación: Los Ángeles</h2>
+                <p style="color: #cbd5e1;">Monitoreo de Entregas en Tiempo Real</p>
+            </div>
+            <div class="status-badge">
+                🟢 Conductor Activo y Seguro
+            </div>
+        </div>
+
+        <div class="main-layout" style="display: grid; grid-template-columns: 1fr; gap: 25px;">
+            <!-- Resumen de Perfil de Seguridad (KYC) -->
+            <div class="profile-card">
+                <h3 style="font-size: 20px; font-weight: 800; color: var(--primary-color); margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                    👤 Perfil de Seguridad Validado
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div>
+                        <strong style="color: #64748b; font-size: 13px; display: block; text-transform: uppercase;">Conductor</strong>
+                        <span id="driver_email" style="font-weight: 700; font-size: 16px;">Cargando...</span>
+                    </div>
+                    <div>
+                        <strong style="color: #64748b; font-size: 13px; display: block; text-transform: uppercase;">Vehículo Registrado</strong>
+                        <span style="font-weight: 700; font-size: 16px;">Automóvil Particular</span>
+                    </div>
+                    <div>
+                        <strong style="color: #64748b; font-size: 13px; display: block; text-transform: uppercase;">Estado Licencia</strong>
+                        <span style="color: #10b981; font-weight: 800; font-size: 15px;">✔️ Licencia Validada (Clase B)</span>
+                    </div>
+                    <div>
+                        <strong style="color: #64748b; font-size: 13px; display: block; text-transform: uppercase;">Antecedentes Judiciales</strong>
+                        <span style="color: #10b981; font-weight: 800; font-size: 15px;">✔️ Sin Antecedentes</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Servicios de Entrega -->
+            <div>
+                <h3 style="font-size: 20px; font-weight: 800; color: var(--primary-color); margin-bottom: 15px;">
+                    📦 Servicios de Entrega Asignados
+                </h3>
+                <div id="deliveriesList">
+                    <p style="text-align: center; color: #64748b; padding: 40px;">Cargando entregas...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón Flotante S.O.S. -->
+    <button class="sos-floating-btn" onclick="abrirSOSModal()">🚨</button>
+
+    <!-- Modal Emergencia S.O.S. -->
+    <div class="modal-backdrop" id="sosModal">
+        <div class="modal-content">
+            <span style="font-size: 64px;">🚨</span>
+            <h2 style="font-size: 24px; font-weight: 800; color: #dc2626; margin-top: 15px; margin-bottom: 10px;">¿Te encuentras en peligro?</h2>
+            <p style="color: #475569; font-size: 15px; margin-bottom: 20px; line-height: 1.5;">Protocolo de ciberseguridad y protección en tiempo real de EmprendeHub.</p>
+            
+            <div class="form-group" style="text-align: left; margin-bottom: 20px;">
+                <label style="font-size: 13px; font-weight: bold; color: #475569;">Tipo de Incidente</label>
+                <select id="sos_tipo_incidente" style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid #e2e8f0; font-size: 15px; background: white;">
+                    <option value="Fraude">⚠️ Fraude o Estafa en Chat</option>
+                    <option value="Emergencia Física">🚨 Emergencia Física en Ruta</option>
+                    <option value="Intento de Robo de Cuenta">🔒 Intento de Robo de Cuenta (Phishing)</option>
+                </select>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <button class="btn" style="background: #dc2626;" onclick="enviarAlertaSOS()">
+                    🛡️ Enviar Alerta de Seguridad
+                </button>
+                <button class="btn" style="background: #fbbf24; color: black; font-weight: 800;" onclick="reportarUsuarioSOS()">
+                    🚩 Reportar Usuario en Ruta
+                </button>
+                <button class="btn btn-cancel" style="background: #e2e8f0; color: #475569; margin-top: 5px;" onclick="cerrarSOSModal()">
+                    Cancelar y Volver
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('emprendehub_user'));
+        if(!user) { window.location.href = 'index.html'; }
+
+        document.getElementById('driver_email').textContent = user.email;
+
+        async function cargarEntregas() {
+            try {
+                const res = await fetch('http://127.0.0.1:3000/api/pedidos');
+                const data = await res.json();
+                const container = document.getElementById('deliveriesList');
+                container.innerHTML = '';
+                
+                const pedidos = data.data || [];
+                // Para el conductor de Los Ángeles, mostramos los pedidos simulados de la comuna
+                if (pedidos.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: #64748b; padding: 40px;">No hay pedidos asignados en este momento.</p>';
+                    return;
+                }
+
+                pedidos.forEach(p => {
+                    container.innerHTML += `
+                        <div class="delivery-card">
+                            <div>
+                                <strong style="font-size: 18px; color: var(--primary-color);">${p.nombre_producto}</strong><br>
+                                <span style="font-size: 14px; color: #64748b;">Cliente: ${p.email_cliente}</span><br>
+                                <span style="font-size: 14px; color: #64748b;">📍 Dirección: Av. Ricardo Vicuña 425, Los Ángeles</span>
+                            </div>
+                            <div style="text-align: right; display: flex; flex-direction: column; gap: 8px;">
+                                <span class="status-badge" style="background: #fbbf24; color: black;">🚚 En Camino a Entrega</span>
+                                <button class="btn" style="padding: 10px 16px; font-size: 13px; width: auto; background: #10b981;" onclick="completarEntrega(${p.id_pedido})">
+                                    🚩 Entregar Pedido
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function completarEntrega(id) {
+            alert('¡Entrega realizada exitosamente en Los Ángeles! La IA de Seguridad ha registrado el cierre exitoso y seguro del reparto.');
+        }
+
+        window.abrirSOSModal = () => {
+            document.getElementById('sosModal').style.display = 'flex';
+        };
+
+        window.cerrarSOSModal = () => {
+            document.getElementById('sosModal').style.display = 'none';
+        };
+
+        window.enviarAlertaSOS = async () => {
+            const tipo = document.getElementById('sos_tipo_incidente').value;
+            const ubicacionesMock = [
+                "📍 Av. Alemania, Los Ángeles",
+                "📍 Av. Ricardo Vicuña, Los Ángeles",
+                "📍 Calle Colo Colo, Los Ángeles",
+                "📍 Plaza de Armas, Los Ángeles",
+                "📍 Av. Las Industrias, Los Ángeles"
+            ];
+            const randomUbi = ubicacionesMock[Math.floor(Math.random() * ubicacionesMock.length)];
+
+            try {
+                const res = await fetch('http://127.0.0.1:3000/api/soc/alertas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tipo_incidente: tipo,
+                        nombre_victima: user.email,
+                        rol_victima: 'Conductor',
+                        ubicacion: randomUbi
+                    })
+                });
+
+                if (res.ok) {
+                    alert(`🚨 ¡Alerta SOS enviada con éxito al Centro de Operaciones de Seguridad (SOC)! Tu ubicación simulada [${randomUbi}] está siendo monitoreada de forma remota.`);
+                    cerrarSOSModal();
+                } else {
+                    alert('Error al enviar alerta.');
+                }
+            } catch (err) {
+                alert('Error al conectar con la central de seguridad.');
+            }
+        };
+
+        window.reportarUsuarioSOS = async () => {
+            const usr = prompt('Ingrese el correo electrónico del usuario a reportar:');
+            if (!usr) return;
+            const ubicacionesMock = [
+                "📍 Av. Alemania, Los Ángeles",
+                "📍 Av. Ricardo Vicuña, Los Ángeles",
+                "📍 Calle Colo Colo, Los Ángeles",
+                "📍 Plaza de Armas, Los Ángeles"
+            ];
+            const randomUbi = ubicacionesMock[Math.floor(Math.random() * ubicacionesMock.length)];
+            try {
+                await fetch('http://127.0.0.1:3000/api/soc/alertas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tipo_incidente: 'Reporte de Usuario Sospechoso: ' + usr,
+                        nombre_victima: user.email,
+                        rol_victima: 'Conductor',
+                        ubicacion: randomUbi
+                    })
+                });
+                alert('🚩 Usuario ' + usr + ' reportado al Centro de Operaciones de Seguridad (SOC) de EmprendeHub.');
+                cerrarSOSModal();
+            } catch (err) {
+                alert('Error al conectar con la central de seguridad.');
+            }
+        };
+
+        window.logout = () => {
+            localStorage.removeItem('emprendehub_user');
+            window.location.href = 'index.html';
+        };
+
+        cargarEntregas();
+    </script>
+</body>
+</html>

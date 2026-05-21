@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmprendeHub - Registro</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container login-container" style="padding-top: 40px; padding-bottom: 40px;">
+        <div class="login-card" style="max-width: 450px;">
+            <h1>Crear Cuenta</h1>
+            <form id="registerForm">
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>Correo Electrónico</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>Contraseña</label>
+                    <input type="password" id="password" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>RUT (ej: 12345678-9)</label>
+                    <input type="text" id="rut" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>Rol en EmprendeHub</label>
+                    <select id="rol" required style="width: 100%; padding: 16px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 16px; background-color: #f8fafc;">
+                        <option value="Cliente">Soy Cliente (Quiero comprar)</option>
+                        <option value="Emprendedor">Soy Emprendedor (Quiero vender)</option>
+                        <option value="Repartidor">Soy Repartidor (Quiero hacer entregas)</option>
+                    </select>
+                </div>
+
+                <!-- Campos específicos para Repartidor (KYC) -->
+                <div id="repartidorFields" style="display: none; background: #f1f5f9; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px dashed #cbd5e1;">
+                    <h3 style="font-size: 14px; margin-bottom: 10px; color: #475569;">Verificación de Seguridad (KYC)</h3>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label>Tipo de Vehículo</label>
+                        <select id="tipo_vehiculo" style="width: 100%; padding: 10px; border-radius: 8px; border: 2px solid #e2e8f0;">
+                            <option value="Moto">Moto</option>
+                            <option value="Auto">Auto</option>
+                            <option value="Furgón">Furgón / Camioneta</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label>Foto Licencia de Conducir</label>
+                        <input type="file" id="foto_licencia" accept="image/*">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label>Foto Permiso de Circulación / Papeles al día</label>
+                        <input type="file" id="foto_papeles" accept="image/*">
+                    </div>
+                </div>
+
+                <div style="display:flex; gap: 10px;">
+                    <div class="form-group" style="flex:2; margin-bottom: 12px;">
+                        <label>Calle</label>
+                        <input type="text" id="calle" required>
+                    </div>
+                    <div class="form-group" style="flex:1; margin-bottom: 12px;">
+                        <label>Número</label>
+                        <input type="number" id="numero" required>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label>Comuna</label>
+                    <input type="text" id="comuna" required>
+                </div>
+                
+                <button type="submit" class="btn">Registrarme</button>
+                <div id="errorMsg" class="error-msg"></div>
+            </form>
+            <div style="text-align: center; margin-top: 15px;">
+                <a href="index.html" style="color: var(--accent-color); text-decoration: none; font-weight: bold; font-size: 14px;">¿Ya tienes cuenta? Inicia sesión</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const rolSelect = document.getElementById('rol');
+        const repartidorFields = document.getElementById('repartidorFields');
+
+        rolSelect.addEventListener('change', () => {
+            if (rolSelect.value === 'Repartidor') {
+                repartidorFields.style.display = 'block';
+                document.getElementById('foto_licencia').required = true;
+                document.getElementById('foto_papeles').required = true;
+            } else {
+                repartidorFields.style.display = 'none';
+                document.getElementById('foto_licencia').required = false;
+                document.getElementById('foto_papeles').required = false;
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorMsg = document.getElementById('errorMsg');
+            const btn = document.querySelector('.btn');
+
+            errorMsg.textContent = '';
+            btn.textContent = 'Registrando...';
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('email', document.getElementById('email').value);
+            formData.append('password', document.getElementById('password').value);
+            formData.append('rut', document.getElementById('rut').value);
+            formData.append('rol', document.getElementById('rol').value);
+            formData.append('calle', document.getElementById('calle').value);
+            formData.append('numero', document.getElementById('numero').value);
+            formData.append('comuna', document.getElementById('comuna').value);
+
+            if (document.getElementById('rol').value === 'Repartidor') {
+                formData.append('tipo_vehiculo', document.getElementById('tipo_vehiculo').value);
+                formData.append('foto_licencia', document.getElementById('foto_licencia').files[0]);
+                formData.append('foto_papeles', document.getElementById('foto_papeles').files[0]);
+            }
+
+            try {
+                const res = await fetch('http://127.0.0.1:3000/api/register', {
+                    method: 'POST',
+                    body: formData // Note: No need to set Content-Type header for FormData
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert('Registro exitoso. Ahora puedes iniciar sesión.');
+                    window.location.href = 'index.html';
+                } else {
+                    errorMsg.textContent = data.error || 'Error al registrar';
+                }
+            } catch (err) {
+                console.error(err);
+                errorMsg.textContent = 'Error al conectar con el servidor local.';
+            } finally {
+                btn.textContent = 'Registrarme';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

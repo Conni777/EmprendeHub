@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmprendeHub - Sala de Subastas Premium</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .nav-menu {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .nav-item {
+            text-decoration: none;
+            color: #475569;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 8px;
+            background: #e2e8f0;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .premium-banner {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .auction-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .auction-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .auction-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .countdown-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(239, 68, 68, 0.95);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 800;
+            backdrop-filter: blur(4px);
+        }
+
+        .bid-history {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 15px;
+            max-height: 120px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+        }
+
+        .bid-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #475569;
+            padding: 4px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+
+        .bid-row:last-child {
+            border-bottom: none;
+        }
+
+        /* Floating SOS Button */
+        .sos-floating-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: #dc2626;
+            color: white;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(220, 38, 38, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+
+        .sos-floating-btn:hover {
+            background: #b91c1c;
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 15px 30px rgba(220, 38, 38, 0.6);
+        }
+
+        .sos-floating-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Modal Backdrop */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 35px;
+            width: 90%;
+            max-width: 440px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>🔨 EmprendeHub - Sala de Subastas</h1>
+        <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+    </div>
+
+    <div class="container">
+        <!-- Menú de Navegación Integrado -->
+        <div class="nav-menu">
+            <a href="dashboard.html" class="nav-item">🏠 Marketplace</a>
+            <a href="subastas.html" id="navSubastas" class="nav-item active">🔨 Sala de Subastas</a>
+            <a href="conductor_dashboard.html" id="navConductor" class="nav-item">🚚 Perfil Conductor</a>
+        </div>
+
+        <!-- Banner de Bienvenida -->
+        <div class="premium-banner">
+            <div>
+                <h2 style="font-size: 24px; font-weight: 800; color: #fbbf24; margin-bottom: 5px;">🔥 Sala de Subastas
+                    Premium</h2>
+                <p style="color: #cbd5e1;">Pujas seguras y verificadas en tiempo real</p>
+            </div>
+            <!-- Botón condicional según suscripción premium -->
+            <button class="btn" id="btnCrearSubasta"
+                style="width: auto; padding: 15px 25px; background: #fbbf24; color: black; font-weight: 800; display: none;"
+                onclick="abrirSubastaModal()">
+                ➕ Crear Subasta
+            </button>
+            <div id="noPremiumNotice"
+                style="background: rgba(255,255,255,0.1); padding: 12px 20px; border-radius: 12px; font-size: 14px; color: #fbbf24; border: 1px dashed rgba(251, 191, 36, 0.5);">
+                ⭐ Suscripción Estándar: Puedes ver y pujar en subastas activas.
+            </div>
+        </div>
+
+        <!-- Catálogo de Subastas -->
+        <div class="auction-grid" id="auctionGrid">
+            <!-- Cargado dinámicamente -->
+        </div>
+    </div>
+
+    <!-- Modal Crear Subasta (Premium Only) -->
+    <div class="modal-backdrop" id="subastaModal">
+        <div class="modal-content" style="text-align: left; max-width: 500px;">
+            <h2 style="font-size: 22px; font-weight: 800; color: var(--primary-color); margin-bottom: 20px;">🔨 Publicar
+                Nueva Subasta</h2>
+            <form id="subastaForm">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Nombre del Lote</label>
+                    <input type="text" id="sub_nombre" required
+                        style="width:100%; padding:12px; border-radius:8px; border:2px solid #e2e8f0;">
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Precio Base de Subasta ($)</label>
+                    <input type="number" id="sub_precio" required
+                        style="width:100%; padding:12px; border-radius:8px; border:2px solid #e2e8f0;">
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Descripción del Lote</label>
+                    <textarea id="sub_desc" required
+                        style="width:100%; padding:12px; border-radius:8px; border:2px solid #e2e8f0; height: 80px;"></textarea>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label>Imagen Real del Lote</label>
+                    <input type="file" id="sub_imagen" accept="image/*" required style="width:100%;">
+                </div>
+                <div style="display:flex; gap:12px;">
+                    <button type="button" class="btn btn-cancel" style="background:#cbd5e1; flex:1;"
+                        onclick="cerrarSubastaModal()">Cancelar</button>
+                    <button type="submit" class="btn" style="background:var(--primary-color); flex:1;">Publicar
+                        Subasta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Botón Flotante S.O.S. -->
+    <button class="sos-floating-btn" onclick="abrirSOSModal()">🚨</button>
+
+    <!-- Modal Emergencia S.O.S. -->
+    <div class="modal-backdrop" id="sosModal">
+        <div class="modal-content">
+            <span style="font-size: 64px;">🚨</span>
+            <h2 style="font-size: 24px; font-weight: 800; color: #dc2626; margin-top: 15px; margin-bottom: 10px;">¿Te
+                encuentras en peligro?</h2>
+            <p style="color: #475569; font-size: 15px; margin-bottom: 20px; line-height: 1.5;">Protocolo de
+                ciberseguridad y protección en tiempo real de EmprendeHub.</p>
+
+            <div class="form-group" style="text-align: left; margin-bottom: 20px;">
+                <label style="font-size: 13px; font-weight: bold; color: #475569;">Tipo de Incidente</label>
+                <select id="sos_tipo_incidente"
+                    style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid #e2e8f0; font-size: 15px; background: white;">
+                    <option value="Fraude">⚠️ Fraude o Estafa en Chat</option>
+                    <option value="Emergencia Física">🚨 Emergencia Física en Ruta</option>
+                    <option value="Intento de Robo de Cuenta">🔒 Intento de Robo de Cuenta (Phishing)</option>
+                </select>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <button class="btn" style="background: #dc2626;" onclick="enviarAlertaSOS()">
+                    🛡️ Enviar Alerta de Seguridad
+                </button>
+                <button class="btn" style="background: #fbbf24; color: black; font-weight: 800;"
+                    onclick="reportarUsuarioSOS()">
+                    🚩 Reportar Usuario en Ruta
+                </button>
+                <button class="btn btn-cancel" style="background: #e2e8f0; color: #475569; margin-top: 5px;"
+                    onclick="cerrarSOSModal()">
+                    Cancelar y Volver
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('emprendehub_user'));
+        if (!user) { window.location.href = 'index.html'; }
+
+        // Ocultar acceso de Conductor si no se posee el rol
+        if (user.rol !== 'Conductor') {
+            document.getElementById('navConductor').style.display = 'none';
+        }
+
+        // Validar suscripción premium para mostrar botón de creación
+        let isPremium = user.suscripcion === 'premium' || localStorage.getItem('emprendehub_premium_' + user.email) === 'true';
+        if (user.rol === 'Emprendedor' && isPremium) {
+            document.getElementById('btnCrearSubasta').style.display = 'block';
+            document.getElementById('noPremiumNotice').style.display = 'none';
+        } else if (user.rol === 'Emprendedor' && !isPremium) {
+            document.getElementById('btnCrearSubasta').style.display = 'none';
+            document.getElementById('noPremiumNotice').style.display = 'block';
+        } else {
+            // Clientes u otros
+            document.getElementById('btnCrearSubasta').style.display = 'none';
+            document.getElementById('noPremiumNotice').style.display = 'block';
+        }
+
+        // Mock Lotes iniciales
+        let subastas = [
+            {
+                id: 1,
+                nombre: "Consola PS4 Usada",
+                imagen: "D_NQ_NP_651093-MLC84933319395_052025-O.webp",
+                descripcion: "Consola PlayStation 4 de 500GB en impecable estado con un joystick original y cables incluidos.",
+                precio_base: 180000,
+                precio_actual: 185000,
+                tiempo_restante: 5400, // segundos (1h 30m)
+                pujas: [
+                    { monto: 185000, usuario: "Anónimo #483" },
+                    { monto: 180000, usuario: "Anónimo #109" }
+                ]
+            },
+            {
+                id: 2,
+                nombre: "Smartwatch Deportivo",
+                imagen: "5fe7707b8943d9a422d2241d7dc9febb.jfif",
+                descripcion: "Reloj inteligente premium ideal para running con GPS de alta precisión y sensor cardíaco.",
+                precio_base: 45000,
+                precio_actual: 45000,
+                tiempo_restante: 8100, // 2h 15m
+                pujas: []
+            },
+            {
+                id: 3,
+                nombre: "Silla Gamer Usada",
+                imagen: "descarga.jfif",
+                descripcion: "Silla gamer ergonómica reclinable color negro y azul, soporte lumbar ajustable al 100%.",
+                precio_base: 95000,
+                precio_actual: 100000,
+                tiempo_restante: 1200, // 20m
+                pujas: [
+                    { monto: 100000, usuario: "Anónimo #782" }
+                ]
+            }
+        ];
+
+        function renderizarSubastas() {
+            const grid = document.getElementById('auctionGrid');
+            grid.innerHTML = '';
+
+            subastas.forEach(s => {
+                const sugerido = s.precio_actual + (s.precio_actual * 0.05); // Puja sugerida 5% más
+                let listPujasHtml = '';
+
+                if (s.pujas.length === 0) {
+                    listPujasHtml = '<div style="font-size:12px; color:gray; text-align:center; padding:10px;">Sin ofertas aún. ¡Sé el primero!</div>';
+                } else {
+                    s.pujas.forEach(p => {
+                        listPujasHtml += `
+                            <div class="bid-row">
+                                <strong>👤 ${p.usuario}</strong>
+                                <span>$${p.monto.toLocaleString()}</span>
+                            </div>
+                        `;
+                    });
+                }
+
+                // Generar reloj
+                const hrs = Math.floor(s.tiempo_restante / 3600);
+                const mins = Math.floor((s.tiempo_restante % 3600) / 60);
+                const secs = s.tiempo_restante % 60;
+                const clockText = `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+                grid.innerHTML += `
+                    <div class="auction-card">
+                        <div class="countdown-badge">⏳ Cierre: ${clockText}</div>
+                        <img src="http://127.0.0.1:3000/uploads/${s.imagen}" class="auction-img" onerror="this.src='https://placehold.co/300x200?text=Subasta'">
+                        <div class="product-card-body">
+                            <h3 style="font-size: 18px; margin-bottom:5px;">${s.nombre}</h3>
+                            <p style="font-size: 13px; color:#475569; min-height:40px; margin-bottom: 15px;">${s.descripcion}</p>
+                            
+                            <div style="background:#f1f5f9; padding: 12px; border-radius:12px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <span style="font-size:12px; color:#64748b; display:block;">OFERTA ACTUAL</span>
+                                    <strong style="font-size:20px; color:var(--primary-color);">$${s.precio_actual.toLocaleString()}</strong>
+                                </div>
+                                <div style="text-align:right;">
+                                    <span style="font-size:11px; color:#64748b; display:block;">SUGERIDO</span>
+                                    <span style="font-size:14px; font-weight:700; color:#10b981;">+$${sugerido.toLocaleString()}</span>
+                                </div>
+                            </div>
+
+                            <button class="btn" style="background:#fbbf24; color:black; font-weight:800;" onclick="realizarPuja(${s.id}, ${sugerido})">
+                                🚀 ¡Pujar Ahora! (Sugerido)
+                            </button>
+
+                            <h4 style="font-size:13px; font-weight:800; color:var(--secondary-color); margin-top:20px; margin-bottom:5px;">Historial de Pujas</h4>
+                            <div class="bid-history">
+                                ${listPujasHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        window.realizarPuja = (id, monto) => {
+            const index = subastas.findIndex(x => x.id === id);
+            const sub = subastas[index];
+            const numAnonimo = Math.floor(Math.random() * 900) + 100;
+
+            sub.precio_actual = monto;
+            sub.pujas.unshift({
+                monto: monto,
+                usuario: `Anónimo #${numAnonimo}`
+            });
+            alert('¡Puja realizada con éxito! Eres el mejor postor en este momento.');
+            renderizarSubastas();
+        };
+
+        // Simular cuenta regresiva de relojes
+        setInterval(() => {
+            subastas.forEach(s => {
+                if (s.tiempo_restante > 0) {
+                    s.tiempo_restante--;
+                }
+            });
+            renderizarSubastas();
+        }, 1000);
+
+        window.abrirSubastaModal = () => {
+            document.getElementById('subastaModal').style.display = 'flex';
+        };
+
+        window.cerrarSubastaModal = () => {
+            document.getElementById('subastaModal').style.display = 'none';
+        };
+
+        document.getElementById('subastaForm').onsubmit = (e) => {
+            e.preventDefault();
+            const nombre = document.getElementById('sub_nombre').value;
+            const precio = parseInt(document.getElementById('sub_precio').value);
+            const desc = document.getElementById('sub_desc').value;
+
+            // Simular publicación exitosa del lote premium en vivo
+            subastas.push({
+                id: subastas.length + 1,
+                nombre: nombre,
+                imagen: "imagjjes.jfif", // default
+                descripcion: desc,
+                precio_base: precio,
+                precio_actual: precio,
+                tiempo_restante: 7200,
+                pujas: []
+            });
+
+            alert('¡Subasta creada y publicada con éxito en vivo!');
+            cerrarSubastaModal();
+            renderizarSubastas();
+        };
+
+        window.abrirSOSModal = () => {
+            document.getElementById('sosModal').style.display = 'flex';
+        };
+
+        window.cerrarSOSModal = () => {
+            document.getElementById('sosModal').style.display = 'none';
+        };
+
+        window.enviarAlertaSOS = async () => {
+            const tipo = document.getElementById('sos_tipo_incidente').value;
+            const ubicacionesMock = [
+                "📍 Av. Alemania, Los Ángeles",
+                "📍 Av. Ricardo Vicuña, Los Ángeles",
+                "📍 Calle Colo Colo, Los Ángeles",
+                "📍 Plaza de Armas, Los Ángeles",
+                "📍 Av. Las Industrias, Los Ángeles"
+            ];
+            const randomUbi = ubicacionesMock[Math.floor(Math.random() * ubicacionesMock.length)];
+
+            try {
+                const res = await fetch('http://127.0.0.1:3000/api/soc/alertas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tipo_incidente: tipo,
+                        nombre_victima: user.email,
+                        rol_victima: user.rol,
+                        ubicacion: randomUbi
+                    })
+                });
+
+                if (res.ok) {
+                    alert(`🚨 ¡Alerta SOS enviada con éxito al Centro de Operaciones de Seguridad (SOC)! Tu ubicación simulada [${randomUbi}] está siendo monitoreada de forma remota.`);
+                    cerrarSOSModal();
+                } else {
+                    alert('Error al enviar alerta.');
+                }
+            } catch (err) {
+                alert('Error al conectar con la central de seguridad.');
+            }
+        };
+
+        window.reportarUsuarioSOS = async () => {
+            const usr = prompt('Ingrese el correo electrónico del usuario a reportar:');
+            if (!usr) return;
+            const ubicacionesMock = [
+                "📍 Av. Alemania, Los Ángeles",
+                "📍 Av. Ricardo Vicuña, Los Ángeles",
+                "📍 Calle Colo Colo, Los Ángeles",
+                "📍 Plaza de Armas, Los Ángeles"
+            ];
+            const randomUbi = ubicacionesMock[Math.floor(Math.random() * ubicacionesMock.length)];
+            try {
+                await fetch('http://127.0.0.1:3000/api/soc/alertas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tipo_incidente: 'Reporte de Usuario Sospechoso: ' + usr,
+                        nombre_victima: user.email,
+                        rol_victima: user.rol,
+                        ubicacion: randomUbi
+                    })
+                });
+                alert('🚩 Usuario ' + usr + ' reportado al Centro de Operaciones de Seguridad (SOC) de EmprendeHub.');
+                cerrarSOSModal();
+            } catch (err) {
+                alert('Error al conectar con la central de seguridad.');
+            }
+        };
+
+        window.logout = () => {
+            localStorage.removeItem('emprendehub_user');
+            window.location.href = 'index.html';
+        };
+
+        renderizarSubastas();
+    </script>
+</body>
+
+</html>
